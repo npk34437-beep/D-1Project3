@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroFocus - ภารกิจสำรวจสมาธิ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Kanit:wght@300&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00d4ff; --bg-dark: #050b18; }
+        body, html { margin: 0; padding: 0; height: 100%; background: var(--bg-dark); color: white; font-family: 'Kanit', sans-serif; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        #stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%); z-index: -1; }
+        .glass-panel { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 30px; padding: 40px; text-align: center; box-shadow: 0 0 50px rgba(0, 212, 255, 0.2); width: 350px; }
+        h1 { font-family: 'Orbitron', sans-serif; letter-spacing: 5px; color: var(--primary); font-size: 1.5rem; }
+        #timer { font-family: 'Orbitron', sans-serif; font-size: 4rem; margin: 20px 0; text-shadow: 0 0 20px var(--primary); }
+        .controls button { background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px 25px; font-family: 'Orbitron', sans-serif; cursor: pointer; border-radius: 50px; margin: 5px; transition: 0.3s; }
+        .controls button:hover { background: var(--primary); color: black; }
+        .xp-bar { height: 10px; background: #222; border-radius: 5px; margin-top: 15px; overflow: hidden; }
+        .xp-progress { height: 100%; background: var(--primary); width: 0%; transition: 1s; }
+        .status { font-size: 0.8rem; color: var(--primary); margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div class="glass-panel">
+        <h1>ASTRO-FOCUS</h1>
+        <div id="timer">25:00</div>
+        <div class="controls">
+            <button onclick="toggleTimer()" id="btn-start">IGNITION</button>
+            <button onclick="resetTimer()">ABORT</button>
+        </div>
+        <div class="status" id="status-text">SYSTEM READY</div>
+        <div class="xp-bar"><div class="xp-progress" id="xp-fill"></div></div>
+        <p style="font-size: 0.7rem; opacity: 0.6;">RANK: <span id="rank">ROOKIE</span></p>
+    </div>
+
+    <audio id="spaceSound" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let timeLeft = 25 * 60;
+        let timerId = null;
+        let isRunning = false;
+        let xp = 0;
+
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('btn-start');
+        const statusText = document.getElementById('status-text');
+        const spaceSound = document.getElementById('spaceSound');
+        const xpFill = document.getElementById('xp-fill');
+
+        function updateDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerDisplay.textContent = ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')};
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                startBtn.textContent = "RESUME";
+                statusText.textContent = "MISSION PAUSED";
+                spaceSound.pause();
+            } else {
+                startBtn.textContent = "PAUSE";
+                statusText.textContent = "EXPLORING DEEP SPACE...";
+                // พยายามเล่นเสียง (เบราว์เซอร์จะยอมให้เล่นเมื่อมีการคลิกปุ่ม)
+                spaceSound.play().catch(() => console.log("Audio blocked"));
+                
+                timerId = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        finishMission();
+                    }
+                }, 1000);
+            }
+            isRunning = !isRunning;
+        }
+
+        function finishMission() {
+            clearInterval(timerId);
+            alert("ภารกิจสำเร็จ! คุณได้รับพลังงาน 20%");
+            xp = Math.min(xp + 20, 100);
+            xpFill.style.width = xp + "%";
+            if(xp >= 100) document.getElementById('rank').textContent = "COMMANDER";
+            resetTimer();
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            timeLeft = 25 * 60;
+            isRunning = false;
+            updateDisplay();
+            startBtn.textContent = "IGNITION";
+            statusText.textContent = "SYSTEM READY";
+            spaceSound.pause();
+            spaceSound.currentTime = 0;
+        }
+
+        // สร้างดาวบนพื้นหลัง
+        const container = document.getElementById('stars-container');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.style.cssText = `position:absolute; background:white; border-radius:50%; 
+                width:${Math.random()*3}px; height:${Math.random()*3}px; 
+                top:${Math.random()*100}%; left:${Math.random()*100}%; opacity:${Math.random()}`;
+            container.appendChild(star);
+        }
+    </script>
+</body>
+</html>
